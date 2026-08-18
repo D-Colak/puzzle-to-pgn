@@ -8,20 +8,20 @@ def main():
 
     out_buf = []
 
-    with open(input_path, newline="") as f, open(output_path, "w", buffering=1 << 20) as o: # 20 is a guess
-        reader = csv.reader(f)
-        next(reader) # skip header
+    with open(input_path, newline="") as f, open(output_path, "w", buffering=1 << 15) as o: # 15 is a guess
+        f.readline() # skip header
         
         c = 1
         i = 0
-        for i, row in enumerate(reader, start=1):
-            fen, san, site, = row[0], row[1], row[2]
+        for i, row in enumerate(f, start=1):
+            parts = row.strip().split(",", 3)
+            fen, san, site, = parts[0], parts[1], parts[2]
             dots = "..." if fen[fen.index(" ") + 1] == "b" else "."
             # print(fen)
             out_buf.append(f'[Event "{i}"]\n[Site "{site}"]\n[Date "????.??.??"]\n[Round "?"]\n[White "?"]\n[Black "?"]\n[Result "*"][SetUp "1"]\n[FEN "{fen}"]\n\n1{dots} {san} *\n\n')
             if len(out_buf) >= 20000:
                 o.write("".join(out_buf))
-                out_buf = []
+                out_buf.clear()
 
                 if c == 5: # loop every 100k rows
                     print(f" {i} games converted")
